@@ -11,3 +11,5 @@
   - Preview: https://comma-web--pr334-5n59pdsr.web.app/leaderboard#harness_tester_challenge
 
 Netlist-proven show-stoppers: GPS **TX–TX/RX–RX**, **R3 SDA pull-down**, **Q1 S/D swap**, **VDD_USB→GND**, **TQFP-100 vs 68-pin CY8C9560A**, **SAFEBOOT held low**, **LNA_EN unconnected**.
+
+- **HF mirror:** https://huggingface.co/datasets/VeigaPunk/comma-harness-tester-bugs
