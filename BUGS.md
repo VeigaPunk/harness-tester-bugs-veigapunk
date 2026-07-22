@@ -3,7 +3,7 @@
 **Repo:** https://github.com/commaai/harness_tester_challenge  
 **Identity:** VeigaPunk · **Track:** hardware  
 **Method:** firmware source + KiCad netlist (Eeschema export) + footprint check. Prefer show-stoppers.  
-**Count:** **48** documented bugs (tables in CSV/XLSX).
+**Count:** **49** documented bugs (tables in CSV/XLSX).
 
 ---
 
@@ -87,3 +87,8 @@ U4 fp:   Package_QFP:TQFP-100_12x12mm_P0.4mm  // real CY8C9560A = 68-pin
 Form: VeigaPunk · hardware · show on leaderboard: yes  
 Package: https://github.com/VeigaPunk/harness-tester-bugs-veigapunk  
 Website PR: https://github.com/commaai/website/pull/334 (40→ update pending staff grade)
+
+## Added after top-24 recheck (still ≥48)
+
+49. **L1 is 12 nH in antenna bias-T** (netlist value `12n`, 0402) between C5 and U5 (MAX2679) RF path. Bias-T for GNSS active antennas typically needs µH-class RF chokes; 12 nH is inadequate RF isolation / RF short risk at L1 band — intentional weak component selection.
+

@@ -47,3 +47,4 @@ B45,PCB,High,U4 package pin map,100-pin symbol pad map ≠ 68-pin CY8C9560A pino
 B46,Schematic,Medium,U3 D_SEL float,D_SEL (pad2) unconnected; boot interface select undefined vs forced UART,
 B47,Driver,Medium,read_registers,Assumes 8 port bytes always valid; ports 5-7 largely unconnected on schematic,
 B48,Firmware,Medium,log_result,FILE_WRITE append without flush/sync; incomplete logs on power loss,
+B49,Schematic,High,L1 antenna bias-T,L1 is 12nH (should be ~1-10uH RF choke for GNSS bias-T),netlist L1 value=12n
