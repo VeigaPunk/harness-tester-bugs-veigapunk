@@ -1,25 +1,25 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>VeigaPunk — Harness Tester Bugs</title>
-<style>body{font-family:system-ui;max-width:720px;margin:2rem auto;padding:0 1rem;line-height:1.45}
-code,pre{background:#f4f4f4;padding:.2em .4em} table{border-collapse:collapse;width:100%}
-td,th{border:1px solid #ccc;padding:.4rem;text-align:left} th{background:#eef}</style></head>
+<style>body{font-family:system-ui;max-width:760px;margin:2rem auto;padding:0 1rem;line-height:1.45}
+a{color:#06c} code{background:#f4f4f4;padding:.15em .35em} .box{border:1px solid #ddd;padding:1rem;border-radius:8px;margin:1rem 0}</style></head>
 <body>
-<h1>comma harness tester challenge — VeigaPunk</h1>
-<p><strong>40 bugs</strong> submitted via official Google Form. GitHub: <a href="https://github.com/VeigaPunk">VeigaPunk</a></p>
-<ul>
-<li><a href="BUGS.md">BUGS.md</a></li>
-<li><a href="VeigaPunk_Harness_Tester_Bugs.xlsx">XLSX table</a></li>
-<li><a href="VeigaPunk_Harness_Tester_Bugs.csv">CSV table</a></li>
-</ul>
+<h1>comma harness tester — VeigaPunk</h1>
+<p>Official form submitted (GitHub <b>VeigaPunk</b>, challenge <b>hardware</b>).</p>
+<div class="box">
+  <b>Start here for graders:</b>
+  <ul>
+    <li><a href="PRIORITY_25.md"><b>PRIORITY_25.md</b> — 25 high-confidence show-stoppers</a></li>
+    <li><a href="VeigaPunk_Harness_Tester_Bugs.xlsx">Full XLSX (40)</a> · <a href="VeigaPunk_Harness_Tester_Bugs.csv">CSV</a></li>
+    <li><a href="BUGS.md">BUGS.md extended list</a></li>
+  </ul>
+</div>
 <h2>Netlist smoking guns</h2>
-<table>
-<tr><th>#</th><th>Bug</th><th>Evidence</th></tr>
-<tr><td>1</td><td>GPS UART TX–TX / RX–RX</td><td>UBX-TXD = TX1+TXD; UBX-RXD = RX1+RXD</td></tr>
-<tr><td>2</td><td>R3 SDA pull-down</td><td>R3.1=GND, R3.2=CY_SDA</td></tr>
-<tr><td>3</td><td>Q1 S/D swapped</td><td>Sources on +12V, Drain on raw input</td></tr>
-<tr><td>4</td><td>VDD_USB→GND</td><td>U3 pin7 on GND</td></tr>
-<tr><td>5</td><td>cy.begin missing + reset stuck</td><td>firmware / CY8C9560.cpp</td></tr>
-<tr><td>6</td><td>OR pass / 1&lt;&lt;i / button invert</td><td>firmware.ino</td></tr>
-</table>
-<p>Leaderboard: <a href="https://comma.ai/leaderboard#harness_tester_challenge">comma.ai/leaderboard</a></p>
+<ol>
+<li>GPS UART <b>TX–TX / RX–RX</b></li>
+<li>R3 SDA <b>pull-down</b> to GND</li>
+<li>Q1 reverse-polarity <b>S/D swapped</b></li>
+<li>VDD_USB <b>→ GND</b></li>
+<li><code>cy.begin()</code> missing + reset held low</li>
+</ol>
+<p>Issue pointer: <a href="https://github.com/commaai/harness_tester_challenge/issues/5">commaai/harness_tester_challenge#5</a></p>
 </body></html>
