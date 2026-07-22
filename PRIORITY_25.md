@@ -13,7 +13,8 @@ Only show-stoppers / hard functional defects. Netlist = KiCad Eeschema export of
 7. **OR pass/fail** — any pin match ⇒ harness PASS.  
 8. **Button polarity inverted** (active-low R4; return on LOW).  
 9. **LED pins never `pinMode(OUTPUT)`**.  
-10. **GPS SAFEBOOT/RST never `pinMode(OUTPUT)`**.  
+10. **GPS SAFEBOOT/RST never `pinMode(OUTPUT)`**.
+10b. **SAFEBOOT held LOW permanently** — `digitalWrite(PIN_UBX_SAFEBOOT, LOW)` asserts active-low ~SAFEBOOT, so module (when driven) stays in safeboot, not normal NMEA mode.  
 11. **FAILED LED wiped** each loop by `set_status(GOOD)` while time_fixed.  
 12. **EXPECTED self-bits vs `~output_mask`** — equality impossible.  
 13. **NMEA buffer overflow / OOB null** (64-byte + `buf[len]=0`).
@@ -44,6 +45,8 @@ CY_SDA:  R3.2 + U2 + U4; R3.1 = GND
 GND:     U3.VDD_USB
 +12V:    Q1.S*; raw: Q1.D + J1
 ```
+
+**Also:** SAFEBOOT forced low = intentional boot-mode brick independent of pinMode.
 
 Form: VeigaPunk · hardware · show on leaderboard: yes  
 Full 40-item table: VeigaPunk_Harness_Tester_Bugs.xlsx  
