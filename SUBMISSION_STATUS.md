@@ -1,21 +1,17 @@
-# Submission status — VeigaPunk harness_tester_challenge
+# Submission status — VeigaPunk harness tester
 
-**Date:** 2026-07-22  
-**Bugs:** 48 (BUGS.md / CSV / XLSX)
+**Updated:** 2026-07-22T14:14:08Z
 
-## Official paths
+| Item | Status |
+|------|--------|
+| Official form | Recorded (48 bugs) |
+| Live LB | Still top **24**; VeigaPunk **not listed** |
+| Website PR #334 | **Closed** by adeebshihadeh without merge (staff grades form) |
+| GH on commaai | User blocked for new PRs/comments |
+| Public pack | this repo |
+| Gist grade request | https://gist.github.com/VeigaPunk/bf5fda754aa2b2651ee94bc5d2403490 |
+| X ping | posted @comma_ai / @adeebshihadeh from @oraccapp (2026-07-22T14:14:08Z) |
+| Emails | work@ / adeeb / shane / robbe / yassine (prior) |
 
-1. **Google Form** — response recorded (hardware, show on leaderboard: yes) — see `evidence/form-recorded.png`
-2. **Website PR** — https://github.com/commaai/website/pull/334 (row 48, CI green)
-   - Preview: https://comma-web--pr334-5n59pdsr.web.app/leaderboard#harness_tester_challenge
-3. **Issue** — https://github.com/commaai/harness_tester_challenge/issues/5
-4. **GitHub package** — https://github.com/VeigaPunk/harness-tester-bugs-veigapunk
-5. **HF mirror** — https://huggingface.co/datasets/VeigaPunk/comma-harness-tester-bugs
-6. **Email** — work@comma.ai, adeebshihadeh@gmail.com, shane@smiskol.com, robbe.derks@gmail.com, yyousfi1@binghamton.edu
-7. **X** — @comma_ai, @adeebshihadeh
-
-## Live LB (pending staff)
-
-https://comma.ai/leaderboard#harness_tester_challenge still shows top=24 without VeigaPunk.
-
-Please grade when convenient. Happy to adjust accepted count after review.
+## Request
+Grade form queue → publish accepted bug count on live leaderboard if >24.
