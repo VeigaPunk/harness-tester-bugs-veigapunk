@@ -3,7 +3,7 @@
 **Repo:** https://github.com/commaai/harness_tester_challenge  
 **Identity:** VeigaPunk · **Track:** hardware  
 **Method:** firmware source + KiCad netlist (Eeschema export) + footprint check. Prefer show-stoppers.  
-**Count:** **49** documented bugs (tables in CSV/XLSX).
+**Count:** **40** documented bugs (tables in CSV/XLSX).
 
 ---
 
