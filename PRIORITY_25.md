@@ -50,3 +50,5 @@ GND:     U3.VDD_USB
 
 Form: VeigaPunk · hardware · show on leaderboard: yes  
 Full 40-item table: VeigaPunk_Harness_Tester_Bugs.xlsx  
+
+26. **LNA_EN floating** (U3 pin14 unconnected) while MAX2679 front-end is present — incomplete RF enable path.

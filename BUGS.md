@@ -72,3 +72,7 @@ LED_R:   D3.RK + U2.pin7 (no series R)
 ```
 
 **Total: 40 bugs.** Prioritize 1–15 for validation.
+
+## Additional netlist note (41)
+
+41. **NEO-M8N LNA_EN (pin 14) left unconnected** — external MAX2679 path present but module LNA_EN not tied to RF path / enable as u-blox integration examples often require; RF gain path incomplete independent of UART brick.
