@@ -86,3 +86,17 @@ LED_R/G/B: D3 cathodes to Teensy only  <-- no series R
 
 ## Count
 27 distinct bugs listed above. Intentional show-stoppers span firmware, driver, schematic, and PCB.
+
+## Additional high-confidence bugs (28–32)
+
+28. **L7805 (+5V regulator U1) has no output bypass capacitor.** Netlist: the `+5V` net contains only U1 OUT and Teensy VIN (pad 48). L7805 datasheets require ≥0.1µF on the output for stability; without it the rail can oscillate and the Teensy (and anything on 5V→3.3V internal) is unreliable.
+
+29. **`$GPRMC`-only GPS parse; modern NEO-M8N often emits `$GNRMC`.** `process_nmea` requires exact `$GPRMC` prefix. Multi-GNSS firmware commonly uses `GN` talker ID, so time lock may never assert even with a valid fix.
+
+30. **NMEA `sscanf` format does not match RMC field layout robustly.** Pattern `$GPRMC,%10[^,],%*c,...` assumes a fixed short layout and does not validate checksum or status field `A`/`V`, so invalid/void fixes can be accepted or valid ones rejected.
+
+31. **LED GPIO pinMode never set to OUTPUT.** `set_status()` uses `digitalWrite` on pins 5/6/7 without `pinMode(OUTPUT)` — same class of bug as GPS control lines; status LED may never actually drive.
+
+32. **CY8C9560 I2C address / A0 hard-tied.** Netlist ties U4 A0 to GND; firmware uses `0b0100000`. Confirm against datasheet address map — if A0/A1 strapping does not match `CY8C9560_ADDR`, all expander traffic NAKs (compounded by reset/pull-up bugs).
+
+**Total submitted target: 32 bugs** (prior 27 + 5).
