@@ -1,0 +1,41 @@
+ID,Area,Severity,Location,Summary,Evidence
+B01,Firmware,Critical,firmware.ino setup(),cy.begin() never called; CY8C9560 never initialized,
+B02,Driver,Critical,CY8C9560.cpp begin(),RESET_N left LOW (active-low); chip permanently in reset,Teensy pin22 → CY_RST_N → U4 RESET_N
+B03,Schematic,Critical,R3 / CY_SDA,R3 is pull-DOWN to GND not pull-up; SDA bus dead,"netlist: R3.1=GND, R3.2=CY_SDA,U2.SDA2,U4.SDA"
+B04,Schematic,Critical,UBX-TXD / UBX-RXD,GPS UART not crossed: TX–TX and RX–RX,netlist: TX1+TXD on UBX-TXD; RX1+RXD on UBX-RXD
+B05,Schematic,Critical,U3 pin7 VDD_USB,VDD_USB tied to GND (must be VCC),netlist: U3.7 on GND
+B06,Schematic,Critical,Q1 SiSS27DN,Reverse-polarity FET source/drain swapped; board may not power,netlist: Q1 S on +12V; Q1 D on raw J1 Net-(D1-A1)
+B07,Schematic,Critical,D3 RGB LED,No series current-limiting resistors on R/G/B,LED_R/G/B = D3 cathodes only to Teensy GPIO
+B08,Firmware,Critical,loop() output_mask,1<<i signed overflow for i>=31; pins 31-39 wrong,firmware.ino
+B09,Firmware,Critical,loop() passed flag,OR pass logic: any pin match marks harness PASSED,firmware.ino
+B10,Firmware,Critical,loop() button,Button polarity inverted (active-low R4); test runs when idle,R4 to +3.3V; SW1 to GND
+B11,Driver,Critical,set_output(),REG_PIN_DIRECTION=0x00 all ports → all pins strong out,CY8C9560.cpp
+B12,Driver,Critical,set_pd_inputs(),REG_PIN_DIRECTION=0xFF all ports → undoes driven output pin,CY8C9560.cpp
+B13,Driver,Critical,begin() read_id,Device ID check 0x06 vs CY8C9560A family 0x04,datasheet DEVICE_ID_STATUS
+B14,Firmware,Critical,setup() LEDs,LED pins 5/6/7 never pinMode(OUTPUT),firmware.ino
+B15,Firmware,Critical,setup() GPS,SAFEBOOT/RST never pinMode(OUTPUT),firmware.ino
+B16,Firmware,High,loop() set_status,FAILED LED cleared every loop by set_status(GOOD) while time_fixed,line ~135
+B17,Firmware,High,EXPECTED_CONNECTIONS,Self-bits set but masked out of values → match impossible,
+B18,Firmware,High,EXPECTED_CONNECTIONS,MSB pin0 literals vs LSB 1<<i bit order mismatch,
+B19,Firmware,High,pin mapping,Port2 mid bits are SCL/SDA not GPIO; CBL_20+ index wrong,
+B20,Firmware,High,NMEA,64-byte buffer overflow + buf[len]=0 OOB,
+B21,Firmware,High,process_nmea,Only $GPRMC; misses $GNRMC multi-GNSS,
+B22,Firmware,High,process_nmea,No A/V validity field check,
+B23,Firmware,High,process_nmea,No NMEA checksum validation,
+B24,Firmware,High,loop() matrix,No settle delay after expander reconfig before read,
+B25,Driver,High,drive modes,Prior drive-mode bits not cleared when switching modes,
+B26,Driver,High,I2C API,endTransmission/requestFrom/Wire.read errors ignored,
+B27,Firmware,High,loop() button,No debounce/single-shot; SD log flood,
+B28,Firmware,High,time_fixed,UTC/date never updated after first fix,
+B29,Firmware,High,SD.begin,Init fail infinite loop; no LED if pins not OUTPUT,
+B30,Schematic,High,GPS RESET/SAFEBOOT,No external pull-ups; float during MCU reset,
+B31,Schematic,High,U1 L7805,High dissipation DPAK no heatsink (~7V drop),
+B32,Schematic,High,+3.3V rail,Only Teensy onboard LDO ~250mA for GPS+expander+LNA,
+B33,Schematic,Med,U4 Vdd,Only 100n local decap on multi-Vdd; no bulk cap,
+B34,PCB,Med,Silkscreen,Ethernet/USB Host labels with no connectors,
+B35,PCB,Med,U5/C6,MAX2679 courtyard overlap with C6,
+B36,PCB,Med,routing,Many CBL tracks ~0.127mm under min width,
+B37,PCB,Med,zones,Pour clearance 0.15mm < 0.2mm rule,
+B38,PCB,Med,J3,Silkscreen pin labels clipped by board edge,
+B39,PCB,Med,GND pour,Disconnected copper islands in ground,
+B40,PCB,Med,outline,J1/Teensy pads board-edge clearance violations,
