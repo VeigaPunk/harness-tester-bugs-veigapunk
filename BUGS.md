@@ -1,67 +1,74 @@
 # comma.ai Harness Tester Challenge — Bugs (VeigaPunk)
 
-Under test: https://github.com/commaai/harness_tester_challenge  
-Identity: **VeigaPunk** · Challenge: **hardware**  
-Method: firmware review + KiCad Eeschema netlist (intentional show-stoppers).
+**Repo:** https://github.com/commaai/harness_tester_challenge  
+**Identity:** VeigaPunk · **Track:** hardware  
+**Method:** firmware source + KiCad netlist (Eeschema export). Prefer show-stoppers.
 
 ---
 
-## Firmware (`firmware.ino`)
+## Critical — board / test cannot work
 
-1. **Inverted start button.** `digitalRead==LOW` returns (idle); active-low button with R4 pull-up means test runs when not pressed.
-2. **OR pass/fail.** Any single pin match sets `passed=true` for the whole harness.
-3. **`1 << i` overflow** for pins ≥31 (need `1ULL`); same in debug print.
-4. **`cy.begin()` never called** — expander/I2C never started.
-5. **GPS SAFEBOOT/RST without `pinMode(OUTPUT)`.**
-6. **NMEA buffer overflow / OOB** (`nmea_buf[64]`, `buf[len]=0`).
-7. **`$GPRMC` only** — misses `$GNRMC` from NEO-M8N multi-GNSS.
-8. **No debounce/single-shot** — SD log flood.
-9. **EXPECTED self-bits vs `~output_mask`** — match never possible.
-10. **MSB vs LSB bit-order** in `EXPECTED_CONNECTIONS` vs `1<<i`.
-11. **LED GPIOs never `pinMode(OUTPUT)`.**
+1. **`cy.begin()` never called** (`setup`) — Wire2 / expander never initialized.  
+2. **Expander reset left asserted** (`CY8C9560::begin`) — ends `CY_RST` LOW on active-low RESET_N → permanent reset.  
+3. **R3 is I2C SDA pull-down** (netlist: R3.1=GND, R3.2=CY_SDA with U2/U4). R2 correctly pulls SCL to +3.3V. Bus broken.  
+4. **GPS UART not crossed** (netlist):  
+   - `UBX-TXD` = Teensy TX1 + NEO-M8N **TXD**  
+   - `UBX-RXD` = Teensy RX1 + NEO-M8N **RXD**  
+   TX–TX and RX–RX; NMEA never arrives.  
+5. **VDD_USB (U3 pin7) → GND** (netlist). Must be VCC per u-blox.  
+6. **Q1 reverse-polarity FET S/D swapped** — sources on protected `+12V`, drain on raw J1 input; gate to GND via R1. High-side ideal diode inverted → body diode blocks power.  
+7. **RGB LED: no series resistors** — cathodes direct to GPIO 5/6/7.  
+8. **`1 << i` overflow** for pins ≥31 (need `1ULL`); pins 31–39 broken.  
+9. **Pass/fail OR not AND** — any one pin match ⇒ harness PASS.  
+10. **Button polarity inverted** — active-low with R4; code returns on LOW so test runs when idle.  
+11. **`set_output()` forces all ports OUTPUT** (`REG_PIN_DIRECTION=0x00`) → contention on shorted harness pins.  
+12. **`set_pd_inputs()` writes DIRECTION=0xFF for all ports** — overwrites the driven pin back to input (fights set_output).  
+13. **Device ID check `0x06` vs CY8C9560A family `0x04`**.  
+14. **LED pins 5/6/7 never `pinMode(OUTPUT)`**.  
+15. **GPS SAFEBOOT/RST never `pinMode(OUTPUT)`**.
 
-## Driver (`CY8C9560.*`)
+## High — wrong results / silent failures
 
-12. **Reset left asserted** (ends LOW on active-low RESET_N).
-13. **`set_output()` sets all pins to outputs** (direction 0x00), ignores mask.
-14. **Device ID check 0x06 vs 0x04** (CY8C9560A).
-15. **No I2C error handling.**
-16. **Linear bit index wrong for CBL_20+** (Port2 mid bits are SCL/SDA, not GPIO).
+16. **FAILED LED wiped every loop** — after test, `set_status(GOOD)` runs at top of loop while `time_fixed` (line ~135), so FAIL is invisible.  
+17. **EXPECTED_CONNECTIONS self-bits vs `~output_mask`** — match structurally impossible.  
+18. **MSB vs LSB bit-order** in expected matrix vs `1<<i`.  
+19. **Port2 bits 4–7 are SCL/SDA not GPIO** — linear pin index wrong for CBL_20+.  
+20. **NMEA buffer overflow + OOB null** (`nmea_buf[64]`, `buf[len]=0`).  
+21. **`$GPRMC` only** — misses `$GNRMC`.  
+22. **No GPRMC A/V validity check** — void fixes accepted.  
+23. **No NMEA checksum check**.  
+24. **No settle delay** after reconfiguring expander before `read_inputs`.  
+25. **Drive-mode bits not cleared** when switching STRONG/PULL_DOWN modes.  
+26. **I2C errors ignored** (`endTransmission` / `requestFrom` / `Wire.read()==-1`).  
+27. **No button debounce / single-shot** — multi-fire + SD flood.  
+28. **Time frozen after first fix** — `time_fixed` never updates utc/date again.  
+29. **SD init failure infinite loop** with no LED (if init fails before status pins configured as outputs).
 
-## Schematic (netlist)
+## Schematic / PCB
 
-17. **R3 = SDA pull-down** (pin1 GND, pin2 CY_SDA). SCL R2 correctly to +3.3V.
-18. **GPS UART not crossed (show-stopper).**  
-    - `UBX-TXD` = Teensy **TX1** + module **TXD**  
-    - `UBX-RXD` = Teensy **RX1** + module **RXD**  
-    Should be TX↔RX. NMEA never reaches MCU.
-19. **VDD_USB (U3.7) → GND** (must be VCC).
-20. **Q1 source/drain swapped** for reverse-polarity P-FET (sources on protected +12V, drain on raw J1 input).
-21. **RGB LED: no series resistors** (cathodes direct to GPIO).
-22. **No idle pull-ups on GPS ~RESET/~SAFEBOOT.**
-23. **Silkscreen Ethernet/USB Host** without connectors / nets.
-
-## PCB
-
-24. **R3 copper implements pull-down** (breaks I2C on fabbed board).
-25. **C6↔U5 (MAX2679) courtyard overlap.**
-26. **Sub-minimum track widths (~0.127mm)** on many CBL/LED nets.
-27. **Zone clearance 0.15mm < board 0.2mm rule** → clearance spam on pours.
-28. **J3 pin silkscreen clipped** by board edge.
-29. **Disconnected GND copper islands.**
-30. **Board-edge clearance** issues at J1 / Teensy power pads.
+30. **No pull-ups on GPS ~RESET/~SAFEBOOT** (float at boot).  
+31. **L7805 thermal** — ~7V drop × load; DPAK, no heatsink path for continuous duty.  
+32. **+3.3V from Teensy LDO only** (~250mA) for expander+GPS+LNA — budget risk.  
+33. **CY8 Vdd decoupling weak** (only 100n near multi-Vdd pins; no bulk).  
+34. **Silkscreen Ethernet/USB Host** without connectors.  
+35. **C6 / U5 (MAX2679) courtyard overlap**.  
+36. **Sub-min track widths (~0.127mm)** on many CBL nets.  
+37. **Zone clearance 0.15mm vs 0.2mm design rule**.  
+38. **J3 silkscreen clipped** by board edge.  
+39. **Fragmented GND copper islands**.  
+40. **Board-edge clearance** at J1 / Teensy power pads.
 
 ---
 
-## Netlist evidence
+## Netlist evidence (smoking guns)
 
 ```
-UBX-TXD: U2 pin3 TX1 + U3 pin20 TXD     // TX–TX wrong
-UBX-RXD: U2 pin2 RX1 + U3 pin21 RXD     // RX–RX wrong
-CY_SDA:  R3.2 + U2.SDA2 + U4.SDA; R3.1=GND
-GND:     U3 pin7 VDD_USB
-+12V:    Q1 S1/S2/S3; raw Net-(D1-A1)=Q1.D + J1
-LED_R:   D3.RK + U2 pin7 only
+UBX-TXD: U2.pin3 (TX1) + U3.pin20 (TXD)   // TX–TX
+UBX-RXD: U2.pin2 (RX1) + U3.pin21 (RXD)   // RX–RX
+CY_SDA:  R3.2 + U2.SDA2 + U4.SDA ; R3.1 = GND
+GND:     U3.pin7 VDD_USB
++12V:    Q1 S1/S2/S3 ; raw Net-(D1-A1) = Q1.D + J1
+LED_R:   D3.RK + U2.pin7 (no series R)
 ```
 
-**Total: 30 bugs.** Highest-priority for validation: 17, 18, 20, 1–5, 12–13, 21.
+**Total: 40 bugs.** Prioritize 1–15 for validation.
