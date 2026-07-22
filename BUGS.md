@@ -2,7 +2,8 @@
 
 **Repo:** https://github.com/commaai/harness_tester_challenge  
 **Identity:** VeigaPunk · **Track:** hardware  
-**Method:** firmware source + KiCad netlist (Eeschema export). Prefer show-stoppers.
+**Method:** firmware source + KiCad netlist (Eeschema export) + footprint check. Prefer show-stoppers.  
+**Count:** **48** documented bugs (tables in CSV/XLSX).
 
 ---
 
@@ -25,38 +26,46 @@
 12. **`set_pd_inputs()` writes DIRECTION=0xFF for all ports** — overwrites the driven pin back to input (fights set_output).  
 13. **Device ID check `0x06` vs CY8C9560A family `0x04`**.  
 14. **LED pins 5/6/7 never `pinMode(OUTPUT)`**.  
-15. **GPS SAFEBOOT/RST never `pinMode(OUTPUT)`**.
+15. **GPS SAFEBOOT/RST never `pinMode(OUTPUT)`**.  
+16. **SAFEBOOT held LOW permanently** — `digitalWrite(PIN_UBX_SAFEBOOT, LOW)` asserts active-low ~SAFEBOOT so module stays in safeboot (not normal NMEA).  
 
 ## High — wrong results / silent failures
 
-16. **FAILED LED wiped every loop** — after test, `set_status(GOOD)` runs at top of loop while `time_fixed` (line ~135), so FAIL is invisible.  
-17. **EXPECTED_CONNECTIONS self-bits vs `~output_mask`** — match structurally impossible.  
-18. **MSB vs LSB bit-order** in expected matrix vs `1<<i`.  
-19. **Port2 bits 4–7 are SCL/SDA not GPIO** — linear pin index wrong for CBL_20+.  
-20. **NMEA buffer overflow + OOB null** (`nmea_buf[64]`, `buf[len]=0`).  
-21. **`$GPRMC` only** — misses `$GNRMC`.  
-22. **No GPRMC A/V validity check** — void fixes accepted.  
-23. **No NMEA checksum check**.  
-24. **No settle delay** after reconfiguring expander before `read_inputs`.  
-25. **Drive-mode bits not cleared** when switching STRONG/PULL_DOWN modes.  
-26. **I2C errors ignored** (`endTransmission` / `requestFrom` / `Wire.read()==-1`).  
-27. **No button debounce / single-shot** — multi-fire + SD flood.  
-28. **Time frozen after first fix** — `time_fixed` never updates utc/date again.  
-29. **SD init failure infinite loop** with no LED (if init fails before status pins configured as outputs).
+17. **FAILED LED wiped every loop** — after test, `set_status(GOOD)` runs at top of loop while `time_fixed`, so FAIL is invisible.  
+18. **EXPECTED_CONNECTIONS self-bits vs `~output_mask`** — match structurally impossible.  
+19. **MSB vs LSB bit-order** in expected matrix vs `1<<i`.  
+20. **Port2 bits 4–7 are SCL/SDA not GPIO** — linear pin index wrong for CBL_20+.  
+21. **NMEA buffer overflow + OOB null** (`nmea_buf[64]`, `buf[len]=0`).  
+22. **`$GPRMC` only** — misses `$GNRMC`.  
+23. **No GPRMC A/V validity check** — void fixes accepted.  
+24. **No NMEA checksum check**.  
+25. **No settle delay** after reconfiguring expander before `read_inputs`.  
+26. **Drive-mode bits not cleared** when switching STRONG/PULL_DOWN modes.  
+27. **I2C errors ignored** (`endTransmission` / `requestFrom` / `Wire.read()==-1`).  
+28. **No button debounce / single-shot** — multi-fire + SD flood.  
+29. **Time frozen after first fix** — `time_fixed` never updates utc/date again.  
+30. **SD init failure infinite loop** with no LED (if init fails before status pins configured as outputs).  
+31. **Debug print `1 << j` overflow** (same class as #8) for pins ≥31.  
 
-## Schematic / PCB
+## Schematic / PCB / package
 
-30. **No pull-ups on GPS ~RESET/~SAFEBOOT** (float at boot).  
-31. **L7805 thermal** — ~7V drop × load; DPAK, no heatsink path for continuous duty.  
-32. **+3.3V from Teensy LDO only** (~250mA) for expander+GPS+LNA — budget risk.  
-33. **CY8 Vdd decoupling weak** (only 100n near multi-Vdd pins; no bulk).  
-34. **Silkscreen Ethernet/USB Host** without connectors.  
-35. **C6 / U5 (MAX2679) courtyard overlap**.  
-36. **Sub-min track widths (~0.127mm)** on many CBL nets.  
-37. **Zone clearance 0.15mm vs 0.2mm design rule**.  
-38. **J3 silkscreen clipped** by board edge.  
-39. **Fragmented GND copper islands**.  
-40. **Board-edge clearance** at J1 / Teensy power pads.
+32. **No pull-ups on GPS ~RESET/~SAFEBOOT** (float at boot).  
+33. **L7805 thermal** — ~7V drop × load; DPAK, no heatsink path for continuous duty.  
+34. **+3.3V from Teensy LDO only** (~250mA) for expander+GPS+LNA — budget risk.  
+35. **CY8 Vdd decoupling weak** (only 100n near multi-Vdd pins; no bulk).  
+36. **Silkscreen Ethernet/USB Host** without connectors.  
+37. **C6 / U5 (MAX2679) courtyard overlap**.  
+38. **Sub-min track widths (~0.127mm)** on many CBL nets.  
+39. **Zone clearance 0.15mm vs 0.2mm design rule**.  
+40. **J3 silkscreen clipped** by board edge.  
+41. **Fragmented GND copper islands**.  
+42. **Board-edge clearance** at J1 / Teensy power pads.  
+43. **NEO-M8N LNA_EN (pin 14) unconnected** while external MAX2679 RF path is present (`unconnected-(U3-LNA_EN-Pad14)`).  
+44. **Wrong package: U4 is TQFP-100_12x12mm** in schematic/PCB — **CY8C9560A only ships in 68-pin** packages; part cannot be mounted / pin map is fiction.  
+45. **100-pin symbol vs 68-pin silicon** — all GPort→CBL routing invalid on real CY8C9560A pinout.  
+46. **U3 D_SEL (pad 2) floating** — interface select not forced for UART mode.  
+47. **Expander ports 5–7 largely unconnected** while driver always r/w 8 port bytes.  
+48. **`log_result` no fsync** — incomplete SD logs on abrupt power loss.
 
 ---
 
@@ -69,10 +78,12 @@ CY_SDA:  R3.2 + U2.SDA2 + U4.SDA ; R3.1 = GND
 GND:     U3.pin7 VDD_USB
 +12V:    Q1 S1/S2/S3 ; raw Net-(D1-A1) = Q1.D + J1
 LED_R:   D3.RK + U2.pin7 (no series R)
+LNA_EN:  unconnected-(U3-LNA_EN-Pad14)
+U4 fp:   Package_QFP:TQFP-100_12x12mm_P0.4mm  // real CY8C9560A = 68-pin
 ```
 
-**Total: 40 bugs.** Prioritize 1–15 for validation.
+**Prioritize 1–16 + 44 for validation.** Full table: `VeigaPunk_Harness_Tester_Bugs.xlsx` / `.csv`.
 
-## Additional netlist note (41)
-
-41. **NEO-M8N LNA_EN (pin 14) left unconnected** — external MAX2679 path present but module LNA_EN not tied to RF path / enable as u-blox integration examples often require; RF gain path incomplete independent of UART brick.
+Form: VeigaPunk · hardware · show on leaderboard: yes  
+Package: https://github.com/VeigaPunk/harness-tester-bugs-veigapunk  
+Website PR: https://github.com/commaai/website/pull/334 (40→ update pending staff grade)
